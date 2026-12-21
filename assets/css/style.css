@@ -21,3 +21,6 @@
    overflow:clip avoids creating a scroll container around the sticky header. */
 html, body{overflow-x:clip}
 @supports not (overflow-x:clip){html,body{overflow-x:hidden}}
+.project-links{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.project-info{gap:10px}
+@media(max-width:600px){#analyticsConsent{bottom:4.75rem!important}}

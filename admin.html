@@ -78,6 +78,7 @@
         <button type="button" class="nav-tab" data-tab="inbox"><span>✉</span>Inbox<em id="navUnreadBadge" class="badge-unread hidden">0</em></button>
         <button type="button" class="nav-tab" data-tab="analytics"><span>◿</span>Analytics</button>
         <button type="button" class="nav-tab" data-tab="assets"><span>⊞</span>Assets &amp; Backup</button>
+        <button type="button" class="nav-tab" data-tab="certificates"><span>★</span>Degrees &amp; Certs<em id="navCertCount">0</em></button>
         <button type="button" class="nav-tab" data-tab="system"><span>⚙</span>System</button>
       </nav>
       <button id="logout" class="secondary sidebar-logout" type="button">Sign out</button>
@@ -357,6 +358,34 @@
           <p class="muted">Download a clean JSON backup of your profile, projects, skills, and social links anytime before major edits.</p>
           <button id="exportBackupBtn" class="secondary compact" type="button">↓ Download JSON backup</button>
           <p id="backupMessage" class="message" role="status"></p>
+        </div>
+      </section>
+
+      <!-- DEGREES & CERTIFICATES TAB -->
+      <section class="tab-pane" data-pane="certificates" id="certificatesPanel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">CREDENTIALS / 08B</div>
+              <h2>Degrees &amp; certificates</h2>
+            </div>
+            <button id="refreshCerts" class="secondary compact" type="button">↻ Refresh</button>
+          </div>
+          <p class="muted small-note">Upload your degrees, diplomas or marksheets (JPG, PNG, WebP or PDF, max 8 MB) so visitors can verify your qualifications on your portfolio.</p>
+          <p class="notice-inline"><strong>Privacy tip:</strong> Before uploading publicly, blur sensitive personal IDs, exact home address, phone number or roll numbers if you want to keep them private.</p>
+          <form id="certUploadForm" class="cert-upload-form">
+            <div class="dialog-grid">
+              <label>Degree / Certificate title<input id="certTitle" maxlength="60" placeholder="e.g. ADCA Certificate A+ 87%" required></label>
+              <label>Institute / Board<input id="certIssuer" maxlength="60" placeholder="e.g. Techinaut Institute"></label>
+            </div>
+            <div class="dialog-grid">
+              <label>Year / Date<input id="certYear" maxlength="25" placeholder="e.g. April 2026"></label>
+              <label>Certificate file (JPG/PNG/WebP/PDF)<input id="certFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required></label>
+            </div>
+            <button id="uploadCertBtn" class="primary compact" type="submit">↑ Upload certificate</button>
+            <p id="certUploadMessage" class="message" role="status"></p>
+          </form>
+          <div id="certAdminList" class="cert-admin-grid"></div>
         </div>
       </section>
 

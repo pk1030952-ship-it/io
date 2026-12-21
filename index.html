@@ -286,6 +286,24 @@
     </div>
   </section>
 
+  <!-- VERIFIED DEGREES & CERTIFICATES -->
+  <section class="section-wrap content-section" id="certificates">
+    <div class="section-heading section-heading-row reveal">
+      <div>
+        <p class="eyebrow">04B / VERIFIED CREDENTIALS</p>
+        <h2>Degrees &amp; <span class="gradient-text">certificates.</span></h2>
+        <p class="section-sub">Official academic certificates, diplomas and marksheets uploaded for verification. Click any card to inspect.</p>
+      </div>
+      <span class="mono-tag" id="certCountBadge">0 uploaded</span>
+    </div>
+    <div id="certificatesGrid" class="cert-grid reveal">
+      <div class="cert-empty bento-card">
+        <span class="bento-label">CREDENTIALS VAULT</span>
+        <p>Verified degrees and certificates will appear here once uploaded from the Admin Console.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- RESUME BENTO -->
   <section class="section-wrap content-section" id="resume">
     <div class="section-heading reveal">
@@ -354,6 +372,19 @@
     </div>
   </section>
 </main>
+
+<!-- CERTIFICATE LIGHTBOX DIALOG -->
+<dialog id="certModal" class="glass-dialog cert-dialog">
+  <div class="dialog-head">
+    <span class="mono-tag" id="certModalMeta">VERIFIED CREDENTIAL</span>
+    <button type="button" id="closeCertModal" class="icon-btn" aria-label="Close certificate preview">✕</button>
+  </div>
+  <h3 id="certModalTitle">Certificate</h3>
+  <div id="certModalPreview" class="cert-modal-preview"></div>
+  <div class="modal-links">
+    <a id="certModalOpen" class="button button-small" href="#" target="_blank" rel="noopener noreferrer">Open full file ↗</a>
+  </div>
+</dialog>
 
 <!-- PROJECT QUICK-VIEW DIALOG -->
 <dialog id="projectModal" class="glass-dialog">

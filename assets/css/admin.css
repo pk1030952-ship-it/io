@@ -307,6 +307,35 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .upload-box{padding:18px;border-radius:14px;border:1px dashed var(--line-strong);background:#090f1e}
 .upload-box p.fine{margin:4px 0 8px}
 
+/* Degrees & Certificates */
+.notice-inline{
+  margin:8px 0 14px;padding:11px 14px;border-radius:12px;font-size:12px;line-height:1.5;
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.32);color:#f5dfa0;
+}
+.cert-upload-form{padding:18px;border-radius:14px;border:1px dashed var(--line-strong);background:#090f1e;margin-bottom:16px}
+.cert-upload-form .primary{margin-top:14px}
+.cert-admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.cert-admin-card{
+  padding:12px;border-radius:14px;border:1px solid var(--line);background:#090f1e;
+  display:flex;gap:12px;align-items:center;min-width:0;
+}
+.cert-admin-thumb{
+  width:68px;height:68px;border-radius:10px;overflow:hidden;flex-shrink:0;
+  border:1px solid var(--line);background:#0f1930;display:grid;place-items:center;
+  font:700 12px 'JetBrains Mono',monospace;color:var(--blue);
+}
+.cert-admin-thumb img{width:100%;height:100%;object-fit:cover}
+.cert-admin-info{min-width:0;flex:1}
+.cert-admin-info b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cert-admin-info small{display:block;color:var(--muted);font-size:11.5px;margin:2px 0 6px}
+.cert-admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cert-admin-actions a,.cert-admin-actions button{
+  padding:5px 9px;border-radius:7px;font-size:11px;font-weight:600;
+  background:#1a243d;color:#edf2ff;border:1px solid var(--line);text-decoration:none;cursor:pointer;
+}
+.cert-admin-actions .danger{background:rgba(251,113,133,.12);color:var(--danger);border-color:rgba(251,113,133,.3)}
+@media(max-width:720px){.cert-admin-grid{grid-template-columns:1fr}}
+
 /* System */
 .system-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
 .sys-item{padding:14px 16px;border-radius:14px;background:#090f1e;border:1px solid var(--line)}

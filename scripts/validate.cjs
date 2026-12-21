@@ -37,6 +37,8 @@ auditPage('admin.html', admin, adminJs);
 assert(home.includes('id="publicContactForm"'), 'Contact form missing');
 assert(home.includes('name="website"'), 'Contact honeypot missing');
 assert(admin.includes('content="noindex,nofollow"'), 'Admin should not be indexed');
+assert(!admin.includes('\\n'), 'admin.html contains literal backslash-n text');
+assert(!home.includes('\\n'), 'index.html contains literal backslash-n text');
 assert(!publicJs.includes("});$('.desktop-nav a').forEach("), 'Navigation selector regression');
 assert(adminJs.includes('function safeHttpUrl('), 'Admin URL safety helper missing');
 assert(publicJs.includes("db.functions.invoke('submit-contact'"), 'Contact form must call protected Edge Function');

@@ -218,6 +218,7 @@ const commands=[
   {label:'Go to Skills',hint:'Section',run:()=>{location.hash='#skills'}},
   {label:'Go to Projects',hint:'Section',run:()=>{location.hash='#projects'}},
   {label:'Go to Education',hint:'Section',run:()=>{location.hash='#education'}},
+  {label:'Go to Degrees & Certificates',hint:'Section',run:()=>{location.hash='#certificates'}},
   {label:'Go to Resume',hint:'Section',run:()=>{location.hash='#resume'}},
   {label:'Go to Contact',hint:'Section',run:()=>{location.hash='#contact'}},
   {label:'Ask to Aisha ✦',hint:'AI Assistant',run:()=>openAisha()},
@@ -250,11 +251,70 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdPalette?.open?cmdPalette.close():openCmdPalette();}
 });
 
+/* Certificate Lightbox Modal */
+const certModal=$('#certModal');
+function parseCertMeta(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  const base=name.slice(0,Math.max(0,name.length-ext.length-1));
+  const parts=base.split('__');
+  const clean=s=>(s&&s!=='na')?s.replace(/-/g,' '):'';
+  if(parts.length>=4)return{title:clean(parts[1])||'Certificate',issuer:clean(parts[2]),year:clean(parts[3]),ext};
+  return{title:clean(base)||'Certificate',issuer:'',year:'',ext};
+}
+function openCertModal(item){
+  if(!certModal)return;
+  const meta=[item.issuer,item.year].filter(Boolean).join(' · ')||'VERIFIED CREDENTIAL';
+  $('#certModalMeta').textContent=meta.toUpperCase();
+  $('#certModalTitle').textContent=item.title;
+  $('#certModalOpen').href=item.url;
+  const preview=$('#certModalPreview');
+  preview.innerHTML=item.isImage
+    ?'<img src="'+safe(item.url)+'" alt="'+safe(item.title)+'">'
+    :'<div class="cert-modal-pdf"><b style="font-size:32px;display:block;margin-bottom:10px">PDF</b>Verified PDF document — click "Open full file ↗" below to view or download.</div>';
+  certModal.showModal();
+}
+$('#closeCertModal')?.addEventListener('click',()=>certModal?.close());
+certModal?.addEventListener('click',e=>{if(e.target===certModal)certModal.close()});
+
+async function loadPublicCertificates(db){
+  const grid=$('#certificatesGrid');
+  if(!grid)return;
+  try{
+    const {data,error}=await db.storage.from('portfolio-assets').list('certificates',{limit:50,sortBy:{column:'name',order:'desc'}});
+    if(error||!data)return;
+    const files=data.filter(f=>f&&f.name&&!f.name.startsWith('.')&&/\.(pdf|jpe?g|png|webp)$/i.test(f.name));
+    const badge=$('#certCountBadge');
+    if(badge)badge.textContent=files.length+' uploaded';
+    if(!files.length)return;
+    const items=files.map(f=>{
+      const meta=parseCertMeta(f.name);
+      const url=db.storage.from('portfolio-assets').getPublicUrl('certificates/'+f.name).data.publicUrl;
+      return{...meta,url,name:f.name,isImage:['jpg','jpeg','png','webp'].includes(meta.ext)};
+    });
+    grid.innerHTML=items.map((item,i)=>
+      '<article class="cert-card spotlight reveal visible" data-cert-idx="'+i+'">'+
+      '<div class="cert-thumb">'+
+      (item.isImage?'<img src="'+safe(item.url)+'" alt="'+safe(item.title)+'" loading="lazy">':'<div class="cert-pdf-badge"><b>PDF</b><span>DOCUMENT</span></div>')+
+      '<span class="cert-verified-chip">✓ VERIFIED</span></div>'+
+      '<div class="cert-info"><b>'+safe(item.title)+'</b>'+
+      '<small>'+safe(item.issuer||'Official credential')+'</small>'+
+      '<div class="cert-meta-row"><span>'+safe(item.year||item.ext.toUpperCase())+'</span><span>INSPECT ↗</span></div></div></article>'
+    ).join('');
+    grid.querySelectorAll('.cert-card').forEach(card=>{
+      card.addEventListener('click',()=>{
+        const item=items[Number(card.dataset.certIdx)];
+        if(item)openCertModal(item);
+      });
+    });
+  }catch(_){}
+}
+
 /* Supabase dynamic hydration */
 async function connectPortfolioData(){
   const db=getSupabaseClient();
   if(!db)return;
   dynamicDb=db;
+  loadPublicCertificates(db);
   const [profile,skills,projects,socials]=await Promise.all([
     db.from('profile').select('*').order('updated_at',{ascending:false}).limit(1).maybeSingle(),
     db.from('skills').select('*').eq('visible',true).order('sort_order'),

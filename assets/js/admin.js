@@ -170,7 +170,7 @@
 
   async function loadAll() {
     await loadData();
-    await Promise.all([loadProfile(), loadSkills(), loadSocials(), loadInbox(), loadAnalytics()]);
+    await Promise.all([loadProfile(), loadSkills(), loadSocials(), loadInbox(), loadAnalytics(), loadCertificates()]);
     renderReadiness();
   }
 
@@ -892,6 +892,95 @@
   $('#exportBackupBtn')?.addEventListener('click', exportBackup);
   $('#quickExportBackup')?.addEventListener('click', exportBackup);
   $('#quickCopyUrl')?.addEventListener('click', () => copyText(livePortfolioUrl(), 'Live portfolio URL copied!'));
+
+  /* DEGREES & CERTIFICATES (Storage: portfolio-assets/certificates/) */
+  let cachedCerts = [];
+  const slugPart = s => String(s || '').trim()
+    .replace(/[^a-zA-Z0-9 ]+/g, ' ').trim().replace(/\s+/g, '-').slice(0, 60) || 'na';
+  function parseCertMeta(name) {
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    const base = name.slice(0, Math.max(0, name.length - ext.length - 1));
+    const parts = base.split('__');
+    const clean = s => (s && s !== 'na') ? s.replace(/-/g, ' ') : '';
+    if (parts.length >= 4) {
+      return { title: clean(parts[1]) || 'Certificate', issuer: clean(parts[2]), year: clean(parts[3]), ext };
+    }
+    return { title: clean(base) || 'Certificate', issuer: '', year: '', ext };
+  }
+  async function loadCertificates() {
+    const container = $('#certAdminList');
+    if (!container) return;
+    const { data, error } = await client.storage.from('portfolio-assets')
+      .list('certificates', { limit: 50, sortBy: { column: 'name', order: 'desc' } });
+    if (error) {
+      container.innerHTML = `<p class="muted small-note">Could not load certificates: ${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    cachedCerts = (data || []).filter(f => f && f.name && !f.name.startsWith('.') && /\.(pdf|jpe?g|png|webp)$/i.test(f.name));
+    const navCount = $('#navCertCount');
+    if (navCount) navCount.textContent = cachedCerts.length;
+    if (!cachedCerts.length) {
+      container.innerHTML = '<p class="muted small-note">No degrees or certificates uploaded yet. Upload your first verified document above.</p>';
+      return;
+    }
+    container.innerHTML = cachedCerts.map(f => {
+      const meta = parseCertMeta(f.name);
+      const isImage = ['jpg', 'jpeg', 'png', 'webp'].includes(meta.ext);
+      const fileUrl = client.storage.from('portfolio-assets').getPublicUrl('certificates/' + f.name).data.publicUrl;
+      return `<article class="cert-admin-card">
+        <div class="cert-admin-thumb">${isImage ? `<img src="${escapeHtml(fileUrl)}" alt="${escapeHtml(meta.title)}">` : 'PDF'}</div>
+        <div class="cert-admin-info">
+          <b>${escapeHtml(meta.title)}</b>
+          <small>${escapeHtml([meta.issuer, meta.year].filter(Boolean).join(' · ') || meta.ext.toUpperCase())}</small>
+          <div class="cert-admin-actions">
+            <a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+            <button type="button" data-copy-cert="${escapeHtml(fileUrl)}">Copy URL</button>
+            <button type="button" class="danger" data-delete-cert="${escapeHtml(f.name)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  $('#refreshCerts')?.addEventListener('click', loadCertificates);
+  $('#certUploadForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const file = $('#certFile').files[0];
+    const message = $('#certUploadMessage');
+    if (!file) { setMessage(message, 'Choose a PDF or image file first.', 'error'); return; }
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) { setMessage(message, 'Only PDF, JPG, PNG or WebP files are allowed.', 'error'); return; }
+    if (file.size > 8 * 1024 * 1024) { setMessage(message, 'File must be under 8 MB.', 'error'); return; }
+    const btn = $('#uploadCertBtn');
+    if (btn) btn.disabled = true;
+    setMessage(message, 'Uploading certificate…');
+    try {
+      const ext = file.type === 'application/pdf' ? 'pdf' : (file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg');
+      const title = $('#certTitle').value.trim();
+      const issuer = $('#certIssuer').value.trim();
+      const year = $('#certYear').value.trim();
+      const path = `certificates/${Date.now()}__${slugPart(title)}__${slugPart(issuer)}__${slugPart(year)}.${ext}`;
+      const { error } = await client.storage.from('portfolio-assets').upload(path, file, { upsert: false, contentType: file.type });
+      if (error) { setMessage(message, 'Upload failed: ' + error.message, 'error'); return; }
+      e.target.reset();
+      setMessage(message, 'Certificate uploaded & live on portfolio!', 'success');
+      toast('Certificate uploaded!', 'success');
+      await loadCertificates();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+  $('#certAdminList')?.addEventListener('click', async e => {
+    const cp = e.target.closest('[data-copy-cert]');
+    const del = e.target.closest('[data-delete-cert]');
+    if (cp) { copyText(cp.dataset.copyCert, 'Certificate URL copied!'); return; }
+    if (del) {
+      const ok = await askConfirm('Delete certificate?', 'Remove this uploaded degree/certificate from your public portfolio?', 'Delete');
+      if (!ok) return;
+      const { error } = await client.storage.from('portfolio-assets').remove(['certificates/' + del.dataset.deleteCert]);
+      if (error) toast(error.message, 'error');
+      else { toast('Certificate deleted.', 'success'); await loadCertificates(); }
+    }
+  });
 
   /* AUTH */
   $('#loginForm').addEventListener('submit', async e => {

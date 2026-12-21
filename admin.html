@@ -4,215 +4,442 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#080b16">
+<meta name="theme-color" content="#05070e">
 <title>Admin Console — PANKAJ JII</title>
 <link rel="icon" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="ambient ambient-one" aria-hidden="true"></div>
+<div class="ambient ambient-two" aria-hidden="true"></div>
+
 <header class="topbar">
-  <a class="brand" href="index.html"><span>PJ.</span> PANKAJ JII <small>ADMIN CONSOLE</small></a>
-  <a href="index.html" class="back">← View portfolio</a>
+  <a class="brand" href="index.html">
+    <span class="brand-icon">PJ</span>
+    <span class="brand-text">PANKAJ<b>JII</b><small>ADMIN CONSOLE</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button id="refreshAll" class="topbar-btn hidden" type="button" title="Refresh all data">↻ Refresh</button>
+    <a href="index.html" target="_blank" rel="noopener noreferrer" class="back">View portfolio ↗</a>
+  </div>
 </header>
+
 <main class="shell">
   <section id="setupNotice" class="notice hidden">
     <b>Supabase setup required</b>
     <p>Set your project URL and publishable/anon key in <code>assets/js/supabase-config.js</code>, then run <code>supabase/schema.sql</code> in the Supabase SQL Editor. Never put a service-role key in browser code.</p>
   </section>
 
-  <section id="loginView" class="auth-card">
-    <div class="eyebrow">PRIVATE AREA / 01</div>
-    <h1>Welcome <span>back.</span></h1>
-    <p class="muted">Sign in with the account explicitly added to the Supabase admin_users table.</p>
-    <form id="loginForm">
-      <label>Email address
-        <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-      </label>
-      <label>Password
-        <div class="password-field">
-          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button id="togglePassword" class="password-toggle" type="button" aria-label="Show password">Show</button>
-        </div>
-      </label>
-      <button class="primary" type="submit">Sign in securely ↗</button>
-    </form>
-    <div class="auth-divider"><span>OR</span></div>
-    <button id="googleLogin" class="secondary" type="button">Continue with Google</button>
-    <p id="authMessage" class="message" role="status"></p>
-    <p class="fine">Access is verified by database Row Level Security. There is no public sign-up.</p>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="eyebrow">PRIVATE AREA / 01</div>
+      <h1>Welcome <span>back.</span></h1>
+      <p class="muted">Sign in with your approved Supabase admin account to manage projects, profile, inbox and analytics.</p>
+      <form id="loginForm">
+        <label>Email address
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+        </label>
+        <label>Password
+          <div class="password-field">
+            <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button id="togglePassword" class="password-toggle" type="button" aria-label="Show password">Show</button>
+          </div>
+        </label>
+        <button class="primary" type="submit">Sign in securely ↗</button>
+      </form>
+      <div class="auth-divider"><span>OR</span></div>
+      <button id="googleLogin" class="secondary" type="button">Continue with Google</button>
+      <p id="authMessage" class="message" role="status"></p>
+      <p class="fine">Protected by Supabase Row Level Security. There is no public sign-up.</p>
+    </div>
   </section>
 
-  <section id="dashboardView" class="hidden">
-    <div class="welcome">
-      <div>
-        <div class="eyebrow">CONTROL ROOM / 02</div>
-        <h1>Portfolio <span>overview.</span></h1>
-        <p class="muted" id="adminEmail"></p>
-      </div>
-      <button id="logout" class="secondary" type="button">Sign out</button>
-    </div>
-
-    <div class="stats">
-      <article><small>PROJECTS</small><strong id="projectCount">—</strong></article>
-      <article><small>PUBLISHED</small><strong id="publishedCount">—</strong></article>
-      <article><small>MESSAGES</small><strong id="messageCount">—</strong><span id="unreadCount" class="stat-sub"></span></article>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
+  <!-- DASHBOARD VIEW -->
+  <section id="dashboardView" class="dashboard-layout hidden">
+    <aside class="sidebar" aria-label="Admin navigation">
+      <div class="sidebar-user">
+        <span class="user-dot"></span>
         <div>
-          <div class="eyebrow">CONTENT / 03</div>
-          <h2>Projects</h2>
-        </div>
-        <button id="addProject" class="primary compact" type="button">+ New project</button>
-      </div>
-      <p class="muted">Changes are saved to Supabase. New projects remain unpublished until you choose to publish them.</p>
-      <div id="projectList" class="project-list"></div>
-    </div>
-
-    <div class="panel" id="profilePanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">PROFILE / 04</div>
-          <h2>Personal information</h2>
-        </div>
-        <span class="fine">Saved to Supabase</span>
-      </div>
-      <p class="muted">Update the public name, title, location and bilingual introduction shown on your portfolio.</p>
-      <form id="profileForm">
-        <label>Display name<input id="profileName" maxlength="120" required></label>
-        <label>Professional title<input id="profileTitle" maxlength="180" required></label>
-        <label>Location<input id="profileLocation" maxlength="160" required></label>
-        <label>About (English)<textarea id="profileAboutEn" maxlength="3000" rows="4"></textarea></label>
-        <label>About (Hindi)<textarea id="profileAboutHi" maxlength="3000" rows="4"></textarea></label>
-        <button class="primary" type="submit">Save profile</button>
-        <p id="profileMessage" class="message" role="status"></p>
-      </form>
-    </div>
-
-    <div class="panel" id="skillsPanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">CONTENT / 05</div>
-          <h2>Skills manager</h2>
+          <b>Admin</b>
+          <small id="adminEmail">Signed in</small>
         </div>
       </div>
-      <form id="skillForm">
-        <label>Skill name<input id="skillName" maxlength="100" required></label>
-        <label>Category<input id="skillCategory" maxlength="80" value="general"></label>
-        <button class="primary" type="submit">Add skill</button>
-        <p id="skillMessage" class="message" role="status"></p>
-      </form>
-      <div id="skillList" class="project-list"></div>
-    </div>
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-tab is-active" data-tab="overview"><span>▦</span>Overview</button>
+        <button type="button" class="nav-tab" data-tab="projects"><span>◈</span>Projects<em id="navProjectCount">0</em></button>
+        <button type="button" class="nav-tab" data-tab="profile"><span>◉</span>Profile</button>
+        <button type="button" class="nav-tab" data-tab="skills"><span>◇</span>Skills</button>
+        <button type="button" class="nav-tab" data-tab="social"><span>⊕</span>Social Links</button>
+        <button type="button" class="nav-tab" data-tab="inbox"><span>✉</span>Inbox<em id="navUnreadBadge" class="badge-unread hidden">0</em></button>
+        <button type="button" class="nav-tab" data-tab="analytics"><span>◿</span>Analytics</button>
+        <button type="button" class="nav-tab" data-tab="assets"><span>⊞</span>Assets &amp; Backup</button>
+        <button type="button" class="nav-tab" data-tab="system"><span>⚙</span>System</button>
+      </nav>
+      <button id="logout" class="secondary sidebar-logout" type="button">Sign out</button>
+    </aside>
 
-    <div class="panel" id="socialPanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">CONTENT / 06</div>
-          <h2>Social links manager</h2>
+    <div class="dashboard-main">
+      <!-- OVERVIEW TAB -->
+      <section class="tab-pane is-active" data-pane="overview">
+        <div class="pane-head">
+          <div>
+            <div class="eyebrow">CONTROL ROOM / 01</div>
+            <h1>Portfolio <span>overview.</span></h1>
+          </div>
+          <button id="overviewNewProject" class="primary compact" type="button">+ New project</button>
         </div>
-      </div>
-      <form id="socialForm">
-        <label>Platform<input id="socialPlatform" maxlength="60" required placeholder="GitHub"></label>
-        <label>Profile URL<input id="socialUrl" type="url" maxlength="500" required placeholder="https://…"></label>
-        <button class="primary" type="submit">Add social link</button>
-        <p id="socialMessage" class="message" role="status"></p>
-      </form>
-      <div id="socialList" class="project-list"></div>
-    </div>
 
-    <div class="panel" id="inboxPanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">MESSAGES / 07</div>
-          <h2>Contact inbox</h2>
+        <div class="stats-grid">
+          <article class="kpi-card"><small>TOTAL PROJECTS</small><strong id="projectCount">—</strong><span class="stat-sub">Manage in Projects</span></article>
+          <article class="kpi-card"><small>PUBLISHED</small><strong id="publishedCount">—</strong><span class="stat-sub is-ok">Live on portfolio</span></article>
+          <article class="kpi-card"><small>MESSAGES</small><strong id="messageCount">—</strong><span id="unreadCount" class="stat-sub"></span></article>
+          <article class="kpi-card"><small>30D PAGE VIEWS</small><strong id="overviewViews">—</strong><span class="stat-sub">Opt-in visitors</span></article>
         </div>
-        <button id="refreshInbox" class="secondary compact" type="button">Refresh</button>
-      </div>
-      <div id="inboxList" class="project-list"></div>
-    </div>
 
-    <div class="panel" id="analyticsPanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">INSIGHTS / 08</div>
-          <h2>Visitor analytics</h2>
+        <div class="overview-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">LAUNCH SCORE</div>
+                <h2>Portfolio readiness</h2>
+              </div>
+              <span class="readiness-pct" id="readinessPct">0%</span>
+            </div>
+            <div class="progress-track"><i id="readinessBar"></i></div>
+            <div id="readinessList" class="checklist"></div>
+          </div>
+
+          <div class="panel">
+            <div class="eyebrow">SHORTCUTS</div>
+            <h2>Quick actions</h2>
+            <div class="quick-grid">
+              <button type="button" class="quick-btn" data-goto-tab="projects"><span>◈</span>Manage projects</button>
+              <button type="button" class="quick-btn" data-goto-tab="inbox"><span>✉</span>Open inbox</button>
+              <button type="button" class="quick-btn" data-goto-tab="analytics"><span>◿</span>View analytics</button>
+              <button type="button" class="quick-btn" data-goto-tab="assets"><span>⊞</span>Upload resume/photo</button>
+              <button type="button" class="quick-btn" id="quickCopyUrl"><span>⧉</span>Copy live URL</button>
+              <button type="button" class="quick-btn" id="quickExportBackup"><span>↓</span>Export backup JSON</button>
+            </div>
+          </div>
         </div>
-        <button id="refreshAnalytics" class="secondary compact" type="button">Refresh</button>
-      </div>
-      <label>Period
-        <select id="analyticsPeriod">
-          <option value="7">Last 7 days</option>
-          <option value="30" selected>Last 30 days</option>
-          <option value="90">Last 90 days</option>
-        </select>
-      </label>
-      <div class="stats">
-        <article><small>PAGE VIEWS</small><strong id="analyticsViews">—</strong></article>
-        <article><small>PROJECT CLICKS</small><strong id="analyticsClicks">—</strong></article>
-        <article><small>EVENTS</small><strong id="analyticsEvents">—</strong></article>
-      </div>
-      <h3>Popular pages</h3>
-      <div id="popularPages" class="project-list"></div>
-      <h3>Top projects</h3>
-      <div id="popularProjects" class="project-list"></div>
-      <h3>Traffic sources</h3>
-      <div id="trafficSources" class="project-list"></div>
-      <p id="analyticsMessage" class="message" role="status"></p>
-    </div>
 
-    <div class="panel" id="assetsPanel">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow">ASSETS / 09</div>
+        <div class="overview-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent messages</h2>
+              <button type="button" class="link-btn" data-goto-tab="inbox">View all →</button>
+            </div>
+            <div id="overviewMessages" class="mini-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent projects</h2>
+              <button type="button" class="link-btn" data-goto-tab="projects">View all →</button>
+            </div>
+            <div id="overviewProjects" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS TAB -->
+      <section class="tab-pane" data-pane="projects">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">CONTENT / 02</div>
+              <h2>Projects manager</h2>
+            </div>
+            <button id="addProject" class="primary compact" type="button">+ New project</button>
+          </div>
+          <div class="toolbar">
+            <input id="projectSearch" type="search" placeholder="Search projects by title or summary…">
+            <div class="filter-pills" id="projectFilters">
+              <button type="button" class="chip is-active" data-pfilter="all">All</button>
+              <button type="button" class="chip" data-pfilter="published">Published</button>
+              <button type="button" class="chip" data-pfilter="draft">Draft</button>
+              <button type="button" class="chip" data-pfilter="featured">Featured</button>
+              <button type="button" class="chip" data-pfilter="web">Web</button>
+              <button type="button" class="chip" data-pfilter="app">App</button>
+              <button type="button" class="chip" data-pfilter="creative">Creative</button>
+            </div>
+          </div>
+          <p class="muted small-note">Toggle publish/featured instantly, reorder with ↑ ↓, duplicate or edit full bilingual details.</p>
+          <div id="projectList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE TAB -->
+      <section class="tab-pane" data-pane="profile" id="profilePanel">
+        <div class="overview-grid profile-split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">PROFILE / 03</div>
+                <h2>Personal information</h2>
+              </div>
+              <span class="fine">Saved to Supabase</span>
+            </div>
+            <form id="profileForm">
+              <label>Display name<input id="profileName" maxlength="120" required></label>
+              <label>Professional title<input id="profileTitle" maxlength="180" required></label>
+              <label>Location<input id="profileLocation" maxlength="160" required></label>
+              <label>About (English) <span class="counter" id="aboutEnCount">0 / 3000</span>
+                <textarea id="profileAboutEn" maxlength="3000" rows="4"></textarea>
+              </label>
+              <label>About (Hindi) <span class="counter" id="aboutHiCount">0 / 3000</span>
+                <textarea id="profileAboutHi" maxlength="3000" rows="4"></textarea>
+              </label>
+              <button class="primary" type="submit">Save profile</button>
+              <p id="profileMessage" class="message" role="status"></p>
+            </form>
+          </div>
+          <div class="panel preview-panel">
+            <div class="eyebrow">LIVE PREVIEW</div>
+            <h2>Hero card preview</h2>
+            <div class="live-hero-preview">
+              <div class="preview-avatar" id="previewAvatar">PK</div>
+              <h3 id="previewName">Pankaj Kumar</h3>
+              <p id="previewTitle">Student | Web Developer | Creative Creator</p>
+              <span id="previewLocation">⌖ Sasaram, Bihar, India</span>
+            </div>
+            <p class="muted small-note" id="previewAbout">Your English bio preview appears here as you type.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS TAB -->
+      <section class="tab-pane" data-pane="skills" id="skillsPanel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">CONTENT / 04</div>
+              <h2>Skills manager</h2>
+            </div>
+            <input id="skillSearch" type="search" class="inline-search" placeholder="Search skills…">
+          </div>
+          <form id="skillForm" class="inline-form">
+            <label>Skill name<input id="skillName" maxlength="100" placeholder="e.g. Tailwind CSS" required></label>
+            <label>Category<input id="skillCategory" maxlength="80" value="general" placeholder="frontend / tools"></label>
+            <button class="primary compact form-submit-btn" type="submit">+ Add skill</button>
+          </form>
+          <p id="skillMessage" class="message" role="status"></p>
+          <div id="skillList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- SOCIAL TAB -->
+      <section class="tab-pane" data-pane="social" id="socialPanel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">CONTENT / 05</div>
+              <h2>Social links manager</h2>
+            </div>
+          </div>
+          <form id="socialForm" class="inline-form">
+            <label>Platform<input id="socialPlatform" maxlength="60" required placeholder="GitHub"></label>
+            <label>Profile URL<input id="socialUrl" type="url" maxlength="500" required placeholder="https://…"></label>
+            <button class="primary compact form-submit-btn" type="submit">+ Add link</button>
+          </form>
+          <p id="socialMessage" class="message" role="status"></p>
+          <div id="socialList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- INBOX TAB -->
+      <section class="tab-pane" data-pane="inbox" id="inboxPanel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">MESSAGES / 06</div>
+              <h2>Contact inbox</h2>
+            </div>
+            <button id="refreshInbox" class="secondary compact" type="button">↻ Refresh</button>
+          </div>
+          <div class="toolbar">
+            <input id="inboxSearch" type="search" placeholder="Search sender, email, subject or message…">
+            <div class="filter-pills" id="inboxFilters">
+              <button type="button" class="chip is-active" data-mfilter="all">All</button>
+              <button type="button" class="chip" data-mfilter="unread">Unread</button>
+              <button type="button" class="chip" data-mfilter="read">Read</button>
+              <button type="button" class="chip" data-mfilter="archived">Archived</button>
+            </div>
+          </div>
+          <div id="inboxList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS TAB -->
+      <section class="tab-pane" data-pane="analytics" id="analyticsPanel">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">INSIGHTS / 07</div>
+              <h2>Visitor analytics</h2>
+            </div>
+            <div class="head-actions">
+              <select id="analyticsPeriod" class="compact-select" aria-label="Analytics period">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+              </select>
+              <button id="exportAnalyticsCsv" class="secondary compact" type="button">↓ CSV</button>
+              <button id="refreshAnalytics" class="secondary compact" type="button">↻</button>
+            </div>
+          </div>
+
+          <div class="stats-grid stats-three">
+            <article class="kpi-card"><small>PAGE VIEWS</small><strong id="analyticsViews">—</strong></article>
+            <article class="kpi-card"><small>PROJECT CLICKS</small><strong id="analyticsClicks">—</strong></article>
+            <article class="kpi-card"><small>TOTAL EVENTS</small><strong id="analyticsEvents">—</strong></article>
+          </div>
+
+          <div class="spark-panel">
+            <div class="panel-head"><h3>Daily activity trend</h3><span class="fine" id="sparkRange">Selected period</span></div>
+            <div id="dailyChart" class="daily-chart" aria-label="Daily events chart"></div>
+          </div>
+
+          <div class="overview-grid">
+            <div>
+              <h3>Popular pages</h3>
+              <div id="popularPages" class="bar-list"></div>
+            </div>
+            <div>
+              <h3>Top projects</h3>
+              <div id="popularProjects" class="bar-list"></div>
+            </div>
+          </div>
+
+          <h3>Traffic sources</h3>
+          <div id="trafficSources" class="bar-list"></div>
+
+          <div class="panel-foot-row">
+            <p id="analyticsMessage" class="message" role="status"></p>
+            <button id="cleanupOldEvents" class="secondary danger-outline compact" type="button">Delete events older than 90d</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSETS & BACKUP TAB -->
+      <section class="tab-pane" data-pane="assets" id="assetsPanel">
+        <div class="panel">
+          <div class="eyebrow">ASSETS / 08</div>
           <h2>Resume &amp; profile photo</h2>
-        </div>
-      </div>
-      <p class="muted">Upload PDF resume and profile image to the public-read portfolio-assets bucket. Only approved admins can upload, update or delete files; public visitors can only read published asset URLs.</p>
-      <div id="currentAssets" class="asset-previews"></div>
-      <label>Resume PDF<input id="resumeFile" type="file" accept="application/pdf"></label>
-      <button id="uploadResume" class="primary" type="button">Upload resume PDF</button>
-      <p id="resumeUploadMessage" class="message" role="status"></p>
-      <label>Profile photo<input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <button id="uploadAvatar" class="primary" type="button">Upload profile photo</button>
-      <p id="avatarUploadMessage" class="message" role="status"></p>
-    </div>
+          <p class="muted">Upload PDF resume (max 8 MB) and profile photo (JPG/PNG/WebP, max 5 MB) to the <code>portfolio-assets</code> bucket.</p>
+          <div id="currentAssets" class="asset-previews"></div>
 
-    <div class="panel">
-      <div class="eyebrow">SYSTEM / 10</div>
-      <h2>Connection status</h2>
-      <p id="connectionStatus" class="muted">Checking database…</p>
-      <p class="fine">Profile, projects, skills, social links, contact inbox, assets and analytics are available here. Secure code editing is intentionally not enabled.</p>
+          <div class="upload-grid">
+            <div class="upload-box">
+              <b>Resume PDF</b>
+              <p class="fine">Stored at <code>profile/resume.pdf</code></p>
+              <input id="resumeFile" type="file" accept="application/pdf">
+              <button id="uploadResume" class="primary" type="button">Upload resume PDF</button>
+              <p id="resumeUploadMessage" class="message" role="status"></p>
+            </div>
+            <div class="upload-box">
+              <b>Profile photo</b>
+              <p class="fine">JPG, PNG or WebP · shown in hero card</p>
+              <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp">
+              <button id="uploadAvatar" class="primary" type="button">Upload profile photo</button>
+              <p id="avatarUploadMessage" class="message" role="status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="eyebrow">SAFETY / BACKUP</div>
+          <h2>Export portfolio data</h2>
+          <p class="muted">Download a clean JSON backup of your profile, projects, skills, and social links anytime before major edits.</p>
+          <button id="exportBackupBtn" class="secondary compact" type="button">↓ Download JSON backup</button>
+          <p id="backupMessage" class="message" role="status"></p>
+        </div>
+      </section>
+
+      <!-- SYSTEM TAB -->
+      <section class="tab-pane" data-pane="system">
+        <div class="panel">
+          <div class="eyebrow">SYSTEM / 09</div>
+          <h2>Connection &amp; security status</h2>
+          <p id="connectionStatus" class="muted">Checking database…</p>
+          <div class="system-grid">
+            <div class="sys-item"><small>AUTH</small><b>Supabase RLS</b><span>Admin roster enforced in database</span></div>
+            <div class="sys-item"><small>CONTACT</small><b>Edge Function</b><span>HMAC fingerprint + rate limited</span></div>
+            <div class="sys-item"><small>AI GUIDE</small><b>ASK TO AISHA</b><span>Gemini secret stays server-side</span></div>
+            <div class="sys-item"><small>INDEXING</small><b>Protected</b><span>noindex,nofollow enabled</span></div>
+          </div>
+          <p class="fine">Profile, projects, skills, social links, contact inbox, assets, backup and analytics are managed here. Arbitrary code execution is intentionally disabled.</p>
+        </div>
+      </section>
     </div>
   </section>
 </main>
 
+<!-- PROJECT EDITOR DIALOG -->
 <dialog id="projectDialog">
   <form id="projectForm" method="dialog">
     <div class="eyebrow">PROJECT EDITOR</div>
     <h2 id="dialogTitle">New project</h2>
     <input id="projectId" type="hidden">
-    <label>Project title<input id="projectTitle" maxlength="120" required></label>
-    <label>Category
-      <select id="projectCategory">
-        <option value="web">Web</option>
-        <option value="app">App</option>
-        <option value="creative">Creative</option>
-      </select>
-    </label>
-    <label>Short description (English)<textarea id="projectSummary" maxlength="500" rows="3"></textarea></label>
-    <label>Short description (Hindi)<textarea id="projectSummaryHi" maxlength="500" rows="3"></textarea></label>
-    <label>Live project URL<input id="projectUrl" type="url" placeholder="https://…"></label>
-    <label>Source code URL<input id="sourceUrl" type="url" placeholder="https://github.com/…"></label>
-    <label class="check"><input id="projectFeatured" type="checkbox"> Featured project</label>
-    <label class="check"><input id="projectPublished" type="checkbox"> Publish on portfolio</label>
+    <div class="dialog-grid">
+      <label>Project title<input id="projectTitle" maxlength="120" required></label>
+      <label>Category
+        <select id="projectCategory">
+          <option value="web">Web</option>
+          <option value="app">App</option>
+          <option value="creative">Creative</option>
+        </select>
+      </label>
+    </div>
+    <label>Short description (English)<textarea id="projectSummary" maxlength="500" rows="2"></textarea></label>
+    <label>Short description (Hindi)<textarea id="projectSummaryHi" maxlength="500" rows="2"></textarea></label>
+    <label>Full details (English — shown on click)<textarea id="projectDescEn" maxlength="3000" rows="3"></textarea></label>
+    <label>Full details (Hindi — shown on click)<textarea id="projectDescHi" maxlength="3000" rows="3"></textarea></label>
+    <div class="dialog-grid">
+      <label>Live project URL<input id="projectUrl" type="url" placeholder="https://…"></label>
+      <label>Source code URL<input id="sourceUrl" type="url" placeholder="https://github.com/…"></label>
+    </div>
+    <label>Sort order <span class="fine">(smaller appears first)</span><input id="projectSortOrder" type="number" step="1" value="0"></label>
+    <div class="check-row">
+      <label class="check"><input id="projectFeatured" type="checkbox"> Featured project</label>
+      <label class="check"><input id="projectPublished" type="checkbox"> Publish on portfolio</label>
+    </div>
     <div class="dialog-actions">
       <button type="button" id="cancelDialog" class="secondary">Cancel</button>
       <button type="submit" class="primary">Save project</button>
     </div>
     <p id="projectMessage" class="message" role="status"></p>
   </form>
+</dialog>
+
+<!-- SKILL EDIT DIALOG -->
+<dialog id="skillDialog">
+  <form id="skillEditForm" method="dialog">
+    <div class="eyebrow">EDIT SKILL</div>
+    <h2>Update skill</h2>
+    <input id="editSkillId" type="hidden">
+    <label>Skill name<input id="editSkillName" maxlength="100" required></label>
+    <label>Category<input id="editSkillCategory" maxlength="80" required></label>
+    <div class="dialog-actions">
+      <button type="button" id="cancelSkillDialog" class="secondary">Cancel</button>
+      <button type="submit" class="primary">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- CUSTOM CONFIRM DIALOG -->
+<dialog id="confirmDialog" class="confirm-dialog">
+  <div class="eyebrow">CONFIRM ACTION</div>
+  <h2 id="confirmTitle">Are you sure?</h2>
+  <p id="confirmText" class="muted"></p>
+  <div class="dialog-actions">
+    <button type="button" id="confirmCancel" class="secondary">Cancel</button>
+    <button type="button" id="confirmOk" class="danger-solid">Confirm</button>
+  </div>
 </dialog>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

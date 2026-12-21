@@ -21,8 +21,8 @@ Education: BCA at IGNOU, T.P.S. College Study Centre, Patna (currently pursuing)
 Skills: HTML, CSS, JavaScript, Tailwind CSS; VS Code, Android Studio, Spck Editor, Pydroid 3, GitHub Pages, Firebase, Google Analytics; Gemini API, Ollama Qwen 2.5 Coder 7B, Continue, FFmpeg, Auto-Editor; DaVinci Resolve, Motion Ninja, CapCut, VN Editor; practical PC and electronics experimentation, DroidCam; LibreOffice Writer/Calc. Do not claim specific owned PC components without confirmation.
 Projects: Tuition Management Application with working-day attendance, holiday status, fee concessions and PDF receipts; interactive Sudoku solvers, dashboards and name-art generators; Alpha Art digital design project/YouTube channel for custom name art and logos; personal developer portfolio.
 Experience: private home tutor creating Mathematics, English Grammar and Science lesson plans, worksheets and presentations for primary/middle-school learners; hardware/electronics experimentation; participation in Free Fire MAX Community Leader Program and community tournaments/mini-events in Rohtas.
-Portfolio link: https://pk1048030-glitch.github.io/pk/
-GitHub username: pk1048030-glitch
+Portfolio link: https://pk1030952-ship-it.github.io/io/
+GitHub username: pk1030952-ship-it
 The owner's exact home village/post address is private and must never be disclosed. If asked for unpublished email/phone/social contact details, say they are not publicly provided yet.
 `;
 
